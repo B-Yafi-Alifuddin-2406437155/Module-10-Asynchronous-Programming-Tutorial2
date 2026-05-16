@@ -11,6 +11,8 @@ async fn handle_connection(
     mut ws_stream: WebSocketStream<TcpStream>,
     bcast_tx: Sender<String>,
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
+    let _ = ws_stream.send(Message::text("Welcome to chat! Type a message")).await;
+
     let mut bcast_rx = bcast_tx.subscribe();
 
     loop {
@@ -19,12 +21,12 @@ async fn handle_connection(
                 match incoming {
                     Some(Ok(msg)) => {
                         if let Some(text) = msg.as_text() {
-                            println!("From client {addr:?}: {text}");
-                            let _ = bcast_tx.send(text.to_string());
+                            println!("From client {addr}: \"{text}\" ");
+                            let _ = bcast_tx.send(format!("{addr}: {text}"));
                         }
                     }
                     Some(Err(e)) => {
-                        println!("Error from {addr:?}: {e}");
+                        println!("Error from {addr}: {e}");
                         break;
                     }
                     None => break,
@@ -39,9 +41,8 @@ async fn handle_connection(
                 }
             }
         }
-    }
-    
-    println!("Client {addr:?} disconnected");
+    }   
+    println!("Client {addr} disconnected");
     Ok(())
 }
 
@@ -54,7 +55,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
 
     loop {
         let (socket, addr) = listener.accept().await?;
-        println!("New connection from {addr:?}");
+        println!("New connection from Yafi's Computer {addr}");
         let bcast_tx = bcast_tx.clone();
         tokio::spawn(async move {
             match ServerBuilder::new().accept(socket).await {

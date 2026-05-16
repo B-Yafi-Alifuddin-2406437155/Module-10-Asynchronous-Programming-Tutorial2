@@ -20,7 +20,7 @@ async fn main() -> Result<(), tokio_websockets::Error> {
                 match incoming {
                     Some(Ok(msg)) => {
                         if let Some(text) = msg.as_text() {
-                            println!("-> {}", text);
+                            println!("Yafi's Computer - From server: {}", text);
                         }
                     }
                     Some(Err(e)) => {

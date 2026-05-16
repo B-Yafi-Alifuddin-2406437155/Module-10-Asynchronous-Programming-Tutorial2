@@ -27,3 +27,17 @@ Untuk mengubah port menjadi 8080, ada dua file yang harus dimodifikasi karena ko
 Ya, program tetap menggunakan protokol WebSocket yang sama. 
 * Pada sisi **Client**, protokol ini didefinisikan secara eksplisit di dalam *string* URI koneksinya, yaitu menggunakan skema `ws://` (menandakan WebSocket) pada `"ws://127.0.0.1:8080"`.
 * Pada sisi **Server**, server pada awalnya mendengarkan koneksi TCP biasa (`TcpListener`). Namun, koneksi raw TCP tersebut kemudian di- *upgrade* dan dibungkus menjadi protokol WebSocket menggunakan method `ServerBuilder::new().accept(socket).await` yang disediakan oleh *crate* `tokio_websockets`.
+
+## Experiment 2.3: Small changes. Add some information to client
+
+**Execution Result:**
+![small changes](small_changes.png)
+
+**Explanation of Modifications:**
+Untuk memunculkan informasi IP dan Port pengirim di setiap pesan serta pesan selamat datang, saya memodifikasi kedua sisi aplikasi (Server dan Client):
+
+1. **Di `src/bin/server.rs`:** Saya menambahkan baris `ws_stream.send(Message::text("Welcome to chat!..."))` tepat sebelum `loop` di dalam `handle_connection`. Ini dilakukan di server karena serverlah yang mengetahui kapan sebuah koneksi baru TCP di-*establish*.
+   Selain itu, saya memodifikasi bagian saat pesan di-broadcast. Alih-alih hanya mengirim `text` mentah, saya mengubahnya menjadi `format!("{addr}: {text}")`. Hal ini dilakukan di sisi server karena server memegang data koneksi `addr` (IP & Port) dari masing-masing *client* yang mengirim pesan.
+   
+2. **Di `src/bin/client.rs`:**
+   Saya memodifikasi format `println!` pada bagian penerimaan pesan WebSocket. Saya menambahkan *prefix* `"Yafi's Computer - From server: "` sebelum teks yang diterima. Perubahan ini murni kosmetik di sisi *client* agar format *output* di terminal lebih *readable*.
